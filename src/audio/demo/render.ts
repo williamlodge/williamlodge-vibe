@@ -6,7 +6,7 @@
 import { Music, type Song } from './engine';
 
 /** How often the render pauses to build voices, and how far past the next pause it builds. */
-const STEP = 0.25, MARGIN = 0.02;
+const STEP = 1, MARGIN = 0.02;
 const PIECE_BARS = 8;
 /** Long enough for the longest note, its release and its echoes to die away. */
 const TAIL_BARS = 4;
@@ -32,7 +32,8 @@ export async function renderSong(song: Song, sampleRate: number): Promise<Mix> {
       song.bar(b, m);
     }
     if (typeof ctx.suspend === 'function') {
-      // Pause the render every quarter second to build the voices for the next quarter.
+      // Pause the render once a second to build the voices for the next second. Each pause needs a
+      // turn on the main thread, which is busy drawing, so fewer pauses means a faster start.
       m.flush(0, STEP + MARGIN);
       for (let at = STEP; at < frames / sampleRate - STEP; at += STEP) {
         void ctx.suspend(at).then(() => { m.flush(at, at + STEP + MARGIN); void ctx.resume(); });

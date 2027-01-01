@@ -67,6 +67,9 @@ export function mountShell(ctx: AppContext, root: HTMLElement): Engine {
     title: 'FX off: stop all light effects and leave the room dark and still (X)',
   });
   const presentKey = key({ label: 'Full', class: 'rk', title: 'Presentation mode: show only the stage (F)', onPress: () => setPresent(true) });
+  // Production mode asks for the board with this event; claiming it stops its own fallback.
+  const onBoardRequest = (e: Event) => { e.preventDefault(); overlays.openBoard(); };
+  window.addEventListener('vibe:ledboard', onBoardRequest);
   const boardKey = () => key({ label: 'LED', class: 'rk', title: 'Open the LED wall as a full-screen board', onPress: () => overlays.openBoard() });
   const helpKey = key({ label: 'Help', class: 'rk', title: 'Keyboard shortcuts and a guide to each mode (?)', onPress: () => overlays.toggleHelp() });
 
@@ -389,6 +392,7 @@ export function mountShell(ctx: AppContext, root: HTMLElement): Engine {
       listeners.abort();
       unsubscribe();
       releaseFog();
+      window.removeEventListener('vibe:ledboard', onBoardRequest);
       overlays.dispose();
       for (const slot of Object.values(slots)) slot.panel.dispose?.();
       rail.replaceChildren();
