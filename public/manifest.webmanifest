@@ -1,0 +1,11 @@
+{
+  "name": "VIBE by William Lodge",
+  "short_name": "VIBE",
+  "description": "You Control the Room. A lighting desk, DJ booth and LED wall in your browser.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060708",
+  "theme_color": "#060708",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

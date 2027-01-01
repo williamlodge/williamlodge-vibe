@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIBE lighting harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 12px/1.4 system-ui, sans-serif; color: #ddd; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #bar { position: fixed; left: 8px; top: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; pointer-events: none; }
+    #bar button { pointer-events: auto; background: #1b1c20; color: #ddd; border: 1px solid #3a3d44; border-radius: 2px; padding: 3px 7px; font: inherit; cursor: pointer; }
+    #bar span { margin: 0 2px 0 10px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; }
+    #stats { position: fixed; left: 8px; bottom: 8px; font: 11px/1.4 ui-monospace, monospace; background: rgba(0, 0, 0, 0.6); padding: 4px 6px; white-space: pre; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="bar"></div>
+  <div id="stats"></div>
+  <script type="module" src="./lighting.ts"></script>
+</body>
+</html>

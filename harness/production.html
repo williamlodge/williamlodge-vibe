@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIBE harness: production panel</title>
+  <style>
+    /* Stands in for the shell: a stage area on top and the desk region underneath. */
+    #app { display: grid; grid-template-rows: minmax(0, 1fr) 400px; height: 100%; }
+    #stage { display: grid; place-items: center; color: #5d6068; font: 12px/1.4 ui-monospace, monospace; }
+    #desk { min-height: 0; border-top: 1px solid #000; }
+    @media (max-width: 760px) {
+      /* Phones: the desk is a scrolling drawer. */
+      #app { grid-template-rows: 160px minmax(0, 1fr); }
+      #desk { overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="stage">STAGE (not drawn in this harness)</div>
+    <section id="desk" aria-label="Control desk"></section>
+  </div>
+  <script type="module" src="./production.ts"></script>
+</body>
+</html>
