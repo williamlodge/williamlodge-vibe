@@ -1,0 +1,24 @@
+{
+  "name": "vibe",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VIBE by William Lodge. You Control the Room.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/dm-mono": "^6.0.1",
+    "@fontsource/manrope": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
