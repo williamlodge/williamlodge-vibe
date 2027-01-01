@@ -76,7 +76,13 @@ export function createShow(ctx: AppContext, opts: { keepHandoff?: boolean } = {}
     // The visitor changed the look: there is now something to record.
     const lookChanged = path === '*' || path === 'master.intensity'
       || (section !== 'master' && (SCENE_KEYS as readonly string[]).includes(section) && (section !== 'mixer' || includeAudio));
-    if (lookChanged && !armed) { armed = true; notify(); }
+    // The wall advancing its own message queue is not a change to the look.
+    if (lookChanged && path !== 'led.messageIndex') {
+      // A hand on the desk means the room no longer shows the preset; master level and camera do not count.
+      const stale = activePreset !== '' && activePreset !== BLACKOUT_ID && path !== 'master.intensity' && section !== 'camera';
+      if (stale) activePreset = '';
+      if (stale || !armed) { armed = true; notify(); }
+    }
     if (path === '*' || section === 'quality' || section === 'ui' || section === 'led') scheduleSave();
   });
 

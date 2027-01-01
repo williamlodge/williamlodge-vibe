@@ -307,7 +307,17 @@ export function mountShell(ctx: AppContext, root: HTMLElement): Engine {
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
-    if (overlays.modalOpen) { if (e.key === '?' && overlays.topId === 'help') overlays.toggleHelp(); return; }
+    if (overlays.modalOpen) {
+      if (e.key === '?' && overlays.topId === 'help') overlays.toggleHelp();
+      // BLACKOUT and FX OFF work over Help and the LED board too. Not over the start screen:
+      // nothing is running yet, and a stray key there should not black the room out.
+      else if (!e.repeat && overlays.topId !== 'gate') {
+        const safety = e.key.toLowerCase();
+        if (safety === 'b') toggleBlackout(ctx);
+        else if (safety === 'x') store.set('master.fxOff', !store.state.master.fxOff);
+      }
+      return;
+    }
     const k = e.key.toLowerCase();
     if (k === ' ') {
       // On a focused control Space belongs to that control.

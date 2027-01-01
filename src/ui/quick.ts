@@ -31,7 +31,7 @@ const LED_CHOICES: { value: LedMode; label: string; title: string }[] = [
 /** Modes that show `led.messages`. Sending a message from any other mode switches to Text. */
 const TEXT_MODES: LedMode[] = ['scroll', 'static', 'animated', 'announce', 'rotate'];
 const MAX_MESSAGE = 200;
-const KEPT_MESSAGES = 20;
+const KEPT_MESSAGES = 50;
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 

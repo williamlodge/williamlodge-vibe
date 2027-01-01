@@ -64,7 +64,7 @@ export function createOverlays(ctx: AppContext, host: HTMLElement, background: H
         if (!stack.length) for (const part of background) part.inert = false;
         // Hand focus back to where it was, or to the first control on the page if that has gone.
         const usable = returnTo && returnTo !== document.body && returnTo.isConnected && !returnTo.closest('[hidden]');
-        const target = usable ? returnTo : document.querySelector<HTMLElement>('#rail button');
+        const target = usable ? returnTo : document.querySelector<HTMLElement>('#desk button') ?? document.querySelector<HTMLElement>('#rail .mode');
         target?.focus();
       },
     };

@@ -4,7 +4,8 @@
 import type { Store } from './store';
 import { clamp } from './util';
 
-const TINTS: Record<string, string> = { lime: '#d8ff65', cyan: '#78e7ff', violet: '#a88cff', amber: '#ffb23e', white: '#f8f5ee' };
+// A Map, so a name like "constructor" in the URL finds nothing.
+const TINTS = new Map([['lime', '#d8ff65'], ['cyan', '#78e7ff'], ['violet', '#a88cff'], ['amber', '#ffb23e'], ['white', '#f8f5ee']]);
 
 export function applyHandoff(store: Store): boolean {
   if (!location.hash.includes('=')) return false;
@@ -15,7 +16,7 @@ export function applyHandoff(store: Store): boolean {
     return Number.isFinite(v) ? clamp(v, lo, hi) : null;
   };
   let used = false;
-  const tint = TINTS[q.get('tint') ?? ''];
+  const tint = TINTS.get(q.get('tint') ?? '');
   if (tint) {
     used = true;
     for (const id of ['spots', 'washes', 'beams', 'pars', 'uplights'] as const) store.set(`groups.${id}.color`, tint);

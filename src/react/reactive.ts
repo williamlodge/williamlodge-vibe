@@ -31,6 +31,7 @@ const BEAT_BUMP = 0.25;            // intensity added on a beat mapped to an int
    of a second. The extra margin covers frame-time jitter. */
 const MIN_HALF_PERIOD = 0.17;
 const MIN_PULSE_GAP = 1 / 3;
+const HUE_SWING_SMOOTH = 0.35;   // seconds
 const TURN_HYSTERESIS = 0.015;     // reversals smaller than this are noise, not swings
 
 /** Envelope follower with separate attack and release, followed by a one-pole smoother. */
@@ -85,6 +86,7 @@ export function createReactive(ctx: AppContext): Reactive {
   let lastBeatCount = -1;
   let pulse = 0;
   let sincePulse = Infinity;
+  let hueSwingOut = 0;
   let hueBase = 0;              // where the stepped hue is now
   let hueTarget = 0;            // where the beats have asked it to go
 
@@ -159,7 +161,10 @@ export function createReactive(ctx: AppContext): Reactive {
     mod.sparkle = limited(sparkleLimiter, shape(deviation.sparkle));
     mod.led = limited(ledLimiter, shape(deviation.led));
     mod.pulse = pulse * gate * (reduced ? 0.25 : 1);
-    mod.hueShift = (hueBase + (reduced ? 0 : hueSwing * gate)) % 1;
+    // Colour counts as a flash too: with the limiter on, the swing is smoothed so it cannot
+    // reverse faster than the three-a-second cap.
+    hueSwingOut = quality.flashLimit ? hueSwingOut + (hueSwing - hueSwingOut) * (1 - Math.exp(-dt / HUE_SWING_SMOOTH)) : hueSwing;
+    mod.hueShift = (hueBase + (reduced ? 0 : hueSwingOut * gate)) % 1;
 
     const energy = clamp(motionFollower.step(level, dt, 0.4, 0.8, 0) * gain);
     mod.motion = reduced ? 1 : lerp(1, lerp(0.8, 1.3, energy), gate);

@@ -322,6 +322,8 @@ export class DeckImpl implements Deck {
     // If the tempos are an octave apart, lock to half or double time rather than give up.
     const ratios = [1, 2, 0.5].map((octave) => (target * octave) / mine.bpm);
     const ratio = ratios.reduce((best, r) => (Math.abs(Math.log(r)) < Math.abs(Math.log(best)) ? r : best));
+    // Out of reach of the pitch fader: leave the deck alone and let the desk say so.
+    if (ratio < MIN_RATE || ratio > MAX_RATE) return false;
     this.setRate(ratio);
 
     // Line the beats up: how far through a beat the other deck is, and so where we should be.

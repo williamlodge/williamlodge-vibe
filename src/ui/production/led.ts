@@ -107,6 +107,7 @@ export function ledPage(ctx: AppContext, view: View): Page {
     mediaStatus.say(`Loading ${kind}.`);
     try {
       await (kind === 'image' ? led.setImage(file) : led.setVideo(file));
+      ctx.store.set('led.mode', kind);   // show what was just loaded
       mediaStatus.say('');
     } catch (error) {
       mediaStatus.say(error instanceof Error && error.message ? error.message : `That ${kind} could not be loaded.`, true);

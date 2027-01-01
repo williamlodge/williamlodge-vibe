@@ -124,6 +124,7 @@ export function createLed(ctx: AppContext): LedAPI {
     clearMedia: () => media.clear(),
     nextMessage,
     startCountdown() {
+      ctx.store.set('led.mode', 'countdown');
       countdownEnd = performance.now() + Math.max(0, Number(ctx.store.state.led.countdownSeconds) || 0) * 1000;
     },
 

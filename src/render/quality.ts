@@ -35,6 +35,7 @@ export class QualityController {
   scale = 1;
 
   private avgMs = 16.7;
+  private stalls = 0;
   private age = 0;
   private sinceCheck = 0;
   private fastChecks = 0;
@@ -51,7 +52,13 @@ export class QualityController {
       this.fastChecks = 0;
       return changed;
     }
-    if (frameMs > STALL_MS) return false;
+    // One very long frame is a stall. Several in a row mean the device really is that slow,
+    // and that is exactly when the picture has to get cheaper.
+    if (frameMs > STALL_MS) {
+      this.stalls += 1;
+      if (this.stalls < 3) return false;
+      frameMs = STALL_MS;
+    } else this.stalls = 0;
     const seconds = frameMs / 1000;
     this.age += seconds;
     if (this.age < WARMUP_S) return false;
