@@ -1,0 +1,224 @@
+/* Production mode. Layout for the page frame and each page, plus the few local controls
+   the kit does not have (tables, level bars, the message queue, the cue timeline). */
+
+/* ---------- frame: tab strip beside the page ---------- */
+.prod{display:grid;grid-template-columns:132px minmax(0,1fr);gap:1px;height:100%;min-height:0;background:#000}
+.pr-tabs{display:flex;flex-direction:column;gap:2px;padding:8px 6px;min-height:0;overflow:auto;background:var(--chassis);scrollbar-width:none}
+.pr-tab{position:relative;flex:0 0 auto;min-height:30px;padding:0 8px 0 22px;border:0;border-radius:2px;background:none;cursor:pointer;text-align:left;
+  font:600 11.5px/1 var(--lbl);letter-spacing:.12em;text-transform:uppercase;color:var(--legend);white-space:nowrap}
+.pr-tab::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;background:#0c0d0f;box-shadow:0 0 0 1px #000}
+.pr-tab:hover{color:var(--ink)}
+.pr-tab[aria-selected=true]{color:var(--ink);background:var(--plate);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.07)}
+.pr-tab[aria-selected=true]::before{background:var(--go);box-shadow:0 0 6px var(--go)}
+.pr-body{min-width:0;min-height:0;overflow:auto}
+
+/* ---------- a page: a row of bays, each scrolling on its own if it must ---------- */
+.pr-page{display:grid;grid-template-rows:minmax(0,1fr);gap:1px;height:100%;background:#000}
+.prod .bay{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.prod .bay>header{margin:0;flex:0 0 auto}
+.prod [hidden]{display:none!important}
+
+.pr-fixtures{grid-template-columns:138px minmax(0,1fr) 222px 250px}
+.pr-dmx{grid-template-columns:minmax(270px,1fr) minmax(0,1.7fr) minmax(270px,1fr)}
+.pr-ball{grid-template-columns:1fr 1fr 1.5fr}
+.pr-atmos{grid-template-columns:minmax(330px,1.3fr) 1fr 1fr}
+.pr-led{grid-template-columns:1fr 1fr 1.25fr 1fr}
+.pr-react{grid-template-columns:1.25fr .8fr 1fr 1fr}
+.pr-cues{grid-template-columns:318px minmax(0,1fr)}
+.pr-files{grid-template-columns:1fr 1.2fr 1fr}
+.pr-camera{grid-template-columns:1.5fr 1fr}
+.pr-settings{grid-template-columns:repeat(3,1fr)}
+
+/* ---------- shared layout pieces ---------- */
+.pr-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.pr-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pr-file{display:grid}
+.pr-note{margin:0;font:400 11.5px/1.45 var(--body);color:var(--legend)}
+.pr-status{margin:0;min-height:17px;font:400 11.5px/1.45 var(--mono);color:var(--data);overflow-wrap:anywhere}
+.pr-status.bad{color:var(--stop)}
+.pr-scroll{flex:1 1 0;min-height:120px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.prod .encs{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 4px}
+.prod .val{white-space:nowrap}
+.prod .choice .key{white-space:nowrap}
+.prod .txt:focus-visible,.prod .sel:focus-visible{outline-offset:0}
+
+/* tables: the patch and the cue stack */
+.pr-table{width:100%;border-collapse:collapse;font:400 11.5px/1 var(--mono);color:var(--ink)}
+.pr-table th{position:sticky;top:0;z-index:1;padding:8px;background:var(--well);box-shadow:0 1px 0 var(--metal);text-align:left;
+  font:600 10.5px/1 var(--lbl);letter-spacing:.14em;text-transform:uppercase;color:var(--legend)}
+.pr-table td{padding:0 8px;height:28px;white-space:nowrap;border-bottom:1px solid #15171a}
+.pr-table tbody tr{cursor:pointer}
+.pr-table tbody tr:hover{background:#101215}
+.pr-table tr.sel{background:var(--plate)}
+.pr-rowkey{min-height:26px;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--data)}
+.pr-rowkey[aria-pressed=true]{color:var(--cue)}
+
+/* ---------- fixtures ---------- */
+.pr-groupkeys{display:grid;gap:4px}
+.pr-groupkeys .key{min-height:31px;padding:13px 6px 5px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
+.pr-groupkeys .key::before{top:5px}
+.pr-pro{margin-top:auto}
+.pr-prog{display:grid;grid-template-columns:58px 270px minmax(0,1fr);gap:14px;align-items:start}
+.pr-int{padding:10px 4px}
+.pr-int .fader{height:170px}
+.pr-rgb .hrow,.pr-override .hrow,.pr-pin .hrow{grid-template-columns:44px 1fr 30px;gap:8px;min-height:26px}
+.pr-gobo{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.pr-gobo .key{padding:14px 0 6px;letter-spacing:.06em;font-size:10px}
+.pr-narrow .pr-gobo{grid-template-columns:repeat(3,1fr)}
+.pr-fixtures:not(.pro-on) .pro-only,.pr-fixtures.pro-on .basic-only{display:none}
+.pr-fixtures:not(.pro-on) .pr-prog{grid-template-columns:58px minmax(0,560px)}
+.pr-fxwell{flex:0 0 auto;max-height:118px;overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.pr-fxlist{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.pr-fx{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:26px;padding:0 8px;border:0;border-radius:2px;cursor:pointer;
+  background:var(--plate);box-shadow:inset 0 0 0 1px #000;font:400 11px/1 var(--mono);color:var(--legend);white-space:nowrap}
+.pr-fx:hover{color:var(--ink)}
+.pr-fx[aria-pressed=true]{color:var(--ink);background:var(--metal)}
+.pr-fx.ovr{box-shadow:inset 0 0 0 1px #000,inset 3px 0 0 var(--cue)}
+.pr-fxaddr{color:var(--dim)}
+.pr-ovrstate{text-align:left;color:var(--cue);align-self:center}
+.pr-pins{display:flex;flex-direction:column;gap:9px}
+.pr-pin{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 10px;align-items:center}
+.pr-pin .key{grid-row:span 2;align-self:stretch}
+.pr-pin .field>.lbl{display:none}
+
+/* ---------- DMX ---------- */
+.pr-gridwell{flex:1 1 0;min-height:150px;padding:4px;display:flex}
+.pr-universe{display:block;width:100%;height:100%;min-height:0}
+.pr-channels{padding:4px 0}
+.pr-ch{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(50px,.8fr) 28px;gap:8px;align-items:center;min-height:22px;padding:0 8px}
+.pr-ch .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-chn{font:400 10.5px/1 var(--mono);color:var(--dim)}
+.pr-chbar{height:6px;background:#17191c}
+.pr-chbar i{display:block;height:100%;width:0;background:var(--cue)}
+
+/* ---------- mirror ball, atmosphere, camera ---------- */
+.pr-cluster{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.pr-cluster .enc{width:72px;height:72px}
+.pr-cluster .enc::after{top:10px;height:14px;transform-origin:50% 26px}
+.pr-atmos .faders{flex:1 1 auto;align-items:center;justify-content:space-around}
+.pr-fxkeys{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.pr-fxkeys .key{min-height:52px}
+.pr-count{font-size:18px;letter-spacing:.12em;text-align:right}
+.pr-views{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pr-views .key{min-height:56px}
+
+/* ---------- LED ---------- */
+.pr-queue{list-style:none;margin:0;padding:4px;display:flex;flex-direction:column;gap:3px}
+.pr-queue li{display:grid;grid-template-columns:34px minmax(0,1fr) 28px 28px 28px;gap:3px;align-items:center}
+.pr-queue .txt{height:28px;padding:0 8px;background:#0d0e11}
+.pr-live,.pr-mini{height:28px;padding:0;border:0;border-radius:2px;cursor:pointer;background:linear-gradient(180deg,#2a2c31,#1f2125);
+  box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.09);color:var(--legend);font:400 10.5px/1 var(--mono)}
+.pr-live:hover,.pr-mini:hover{color:var(--ink)}
+.pr-live[aria-pressed=true]{color:#0b0d06;background:var(--go)}
+.pr-mini{font-size:9px}
+.pr-media{text-align:right;overflow:hidden;text-overflow:ellipsis}
+.pr-led .hrow{min-height:24px}
+.pr-led .pr-col{gap:8px}
+.pr-even{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.pr-even .key{padding-left:0;padding-right:0;letter-spacing:.06em;font-size:10px}
+.pr-board{position:fixed;inset:0;z-index:1000;display:grid;background:#000}
+.pr-boardsurface{min-width:0;min-height:0;display:grid;place-items:center}
+.pr-board>.key{position:absolute;top:12px;right:12px;min-width:88px}
+
+/* ---------- react ---------- */
+.pr-map{display:grid;grid-template-columns:1fr;gap:6px}
+.pr-map .field{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.pr-map .sel{height:30px}
+.pr-levels{padding:12px;display:flex;flex-direction:column;gap:10px}
+.pr-levelrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;min-height:18px}
+.pr-level{display:flex;gap:2px;height:12px}
+.pr-level i{flex:1;background:#17191c}
+.pr-level i.on{background:var(--go)}
+.pr-level i.on:nth-child(n+18){background:var(--cue)}
+.pr-level i.on:nth-child(n+23){background:var(--stop)}
+.pr-beat{display:flex;align-items:center;gap:10px}
+.pr-lamp{width:12px;height:12px;border-radius:50%;background:#17191c;box-shadow:inset 0 0 0 1px #000}
+.pr-lamp.on{background:var(--go);box-shadow:0 0 8px var(--go)}
+
+/* ---------- cues ---------- */
+.pr-cuekeys{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(48px,auto);gap:6px}
+.pr-cuekeys .go{grid-column:span 2;grid-row:span 2;font-size:30px;letter-spacing:.08em}
+.pr-cuekeys .key:last-child{grid-column:span 4}
+.pr-cuekeys .key{padding-left:2px;padding-right:2px;letter-spacing:.08em}
+.pr-cuebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,32%);gap:12px;align-items:center;flex:0 0 auto}
+.pr-cuestatus{text-align:left;overflow:hidden;text-overflow:ellipsis}
+.pr-progress{height:8px;background:#000;box-shadow:inset 0 0 0 1px #24262a}
+.pr-progress i{display:block;height:100%;width:0;background:var(--go)}
+.pr-stackwell{min-height:96px}
+.pr-stack td:first-child,.pr-stack th:first-child{width:64px;padding-left:12px}
+.pr-stack td:nth-child(n+3){width:78px}
+.pr-stack td:last-child{width:104px}
+.pr-stack tr.next{box-shadow:inset 3px 0 0 var(--cue)}
+.pr-stack tr.live{box-shadow:inset 3px 0 0 var(--go)}
+.pr-stack tr.next .pr-rowkey,.pr-stack tr.next td:first-child .txt{color:var(--cue)}
+.pr-stack tr.live .pr-rowkey,.pr-stack tr.live td:first-child .txt{color:var(--go)}
+/* As in the approved cue list: rows are legend grey, the live row is ink. */
+.pr-stack td{color:var(--legend)}
+.pr-stack tr.live td,.pr-stack tr.sel td{color:var(--ink)}
+.pr-stack .txt,.pr-stack .sel{height:24px;padding:0 6px;font-size:11.5px;background:#000}
+.pr-stack input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.pr-stack input[type=number]::-webkit-inner-spin-button{display:none}
+.pr-cuename{overflow:hidden;text-overflow:ellipsis;max-width:0;width:auto}
+.pr-empty{padding:14px}
+.pr-cueactions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:0 0 auto}
+.pr-cueactions .key{min-height:34px;padding:14px 4px 6px;font-size:10.5px}
+.pr-timeline{position:relative;flex:0 0 auto;height:24px;overflow:hidden}
+.pr-blocks{display:flex;height:100%}
+.pr-block{position:relative;flex:1 1 0;min-width:0;overflow:hidden;background:#15171a;box-shadow:inset 1px 0 0 #000}
+.pr-block i{position:absolute;left:0;top:0;bottom:2px;background:var(--metal)}
+.pr-block span{position:absolute;left:5px;top:50%;margin-top:-5px;font:400 10px/1 var(--mono);color:var(--legend)}
+.pr-block.next{box-shadow:inset 1px 0 0 #000,inset 0 -2px 0 var(--cue)}
+.pr-block.live{box-shadow:inset 1px 0 0 #000,inset 0 -2px 0 var(--go)}
+.pr-block.live span{color:var(--go)}
+.pr-block.next span{color:var(--cue)}
+.pr-playhead{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+
+/* ---------- show files, settings ---------- */
+.pr-shows{list-style:none;margin:0;padding:4px;display:flex;flex-direction:column;gap:3px}
+.pr-shows li{display:grid;grid-template-columns:minmax(0,1fr) 76px 86px;gap:6px;align-items:center;padding:3px 3px 3px 10px;background:#0d0e11}
+.pr-shows .key{min-height:34px;padding:14px 4px 6px;font-size:10.5px}
+.pr-showname{font:400 12px/1.2 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-shows+.pr-note{padding:12px}
+.pr-setting{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center}
+
+/* ---------- tight panel (about 1280px wide): the programmer closes up ---------- */
+.pr-tight .pr-prog{grid-template-columns:58px minmax(0,1fr) 186px;gap:12px}
+.pr-tight .pr-encs{grid-template-columns:repeat(3,1fr);gap:8px 2px}
+
+/* ---------- narrow panel (phones): tabs along the top, one scrolling column ---------- */
+.prod.pr-narrow{grid-template-columns:minmax(0,1fr);height:auto}
+.pr-narrow .pr-tabs{flex-direction:row;overflow-x:auto;padding:6px;position:sticky;top:0;z-index:3;box-shadow:0 1px 0 #000}
+.pr-narrow .pr-tab{min-height:44px;padding-right:12px}
+.pr-narrow .pr-body{overflow:visible}
+.pr-narrow .pr-page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}
+.pr-narrow .bay{overflow:visible}
+.pr-narrow .pr-scroll{flex:0 0 auto;max-height:300px;min-height:0}
+.pr-narrow .key,.pr-narrow .choice .key{min-height:44px}
+.pr-narrow .sel,.pr-narrow .txt{height:44px}
+.pr-narrow .hrow{min-height:44px}
+.pr-narrow .chips{gap:6px}
+.pr-narrow .chips button,.pr-narrow .chips input[type=color]{width:44px;height:44px}
+.pr-narrow .pr-live,.pr-narrow .pr-mini,.pr-narrow .pr-queue .txt{height:44px}
+.pr-narrow .pr-queue li{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:4px}
+.pr-narrow .pr-queue li .txt{grid-column:2/5}
+.pr-narrow .pr-queue li .pr-live{grid-row:span 2;height:100%}
+.pr-narrow .pr-fx,.pr-narrow .pr-rowkey{min-height:44px}
+.pr-narrow .pr-rowkey{min-width:44px}
+.pr-narrow .pr-table td{height:46px}
+.pr-narrow .pr-fxwell{max-height:none}
+.pr-narrow .pr-groupkeys{grid-template-columns:1fr 1fr}
+.pr-narrow .pr-pro{margin-top:0}
+.pr-narrow .pr-prog,.pr-narrow .pr-fixtures:not(.pro-on) .pr-prog{grid-template-columns:58px minmax(0,560px)}
+.pr-narrow .pr-encs,.pr-narrow .pr-beam{grid-column:1/-1}
+.pr-narrow .pr-gridwell{flex:0 0 auto;height:230px}
+.pr-narrow .pr-stackwell{overflow-x:auto}
+.pr-narrow .pr-stack{min-width:620px}
+.pr-narrow .pr-stack .txt,.pr-narrow .pr-stack .sel{height:40px}
+.pr-narrow .pr-cueactions{grid-template-columns:repeat(3,1fr)}
+.pr-narrow .pr-cuebar{grid-template-columns:minmax(0,1fr)}
+.pr-narrow .pr-views{grid-template-columns:repeat(2,1fr)}
+.pr-narrow .pr-setting{grid-template-columns:minmax(0,1fr);gap:6px}
+.pr-narrow .pr-shows li{grid-template-columns:minmax(0,1fr) 84px 92px}
+.pr-narrow .pr-map .sel{height:44px}
+.pr-three .key{padding-left:2px;padding-right:2px;letter-spacing:.06em}

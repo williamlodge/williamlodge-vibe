@@ -1,0 +1,179 @@
+/* DJ surface. Layout for the decks, mixer and rail, plus the few controls the shared
+   kit does not have (absolute-drag fader, jog wheel, lamps). Tokens come from kit.css. */
+.dj{position:relative;display:grid;grid-template:"main" 1fr "foot" auto / minmax(0,1fr);gap:1px;min-height:100%;background:#000}
+.dj [hidden]{display:none}
+.dj-main{grid-area:main;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1px;min-height:0;min-width:0}
+.dj .bay{padding:8px 10px}
+.dj-foot{grid-area:foot;display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;padding:4px 10px;background:var(--chassis);font:400 10.5px/1.4 var(--mono);color:var(--legend)}
+.dj-off{display:none;margin:0;padding:28px 16px;background:var(--chassis);font:400 13px/1.5 var(--mono);color:var(--cue);text-align:center}
+.dj[data-audio=off]>*{display:none}
+.dj[data-audio=off]>.dj-off{display:block}
+
+/* keys are smaller than the kit default here: the desk is short and a deck has many */
+.dj .key{min-height:32px;padding:13px 3px 5px;font-size:11px;letter-spacing:.1em}
+.dj .key::before{left:6px;right:6px;top:5px;height:2px}
+.dj .key.dj-big{min-height:44px;padding-top:17px;font-size:13px}
+.dj .key.dj-big::before{top:7px;height:3px}
+
+/* ---------- deck ---------- */
+.dj-deck{position:relative;display:flex;flex-direction:column;gap:6px;container-type:inline-size;min-width:0}
+.dj-disp{display:grid;grid-template:"badge name" auto "badge cells" auto / auto minmax(0,1fr);gap:5px 10px;align-items:center;padding:6px 10px 7px 8px}
+.dj-badge{grid-area:badge;width:24px;font:700 30px/1 var(--lbl);color:var(--ink);text-align:center}
+.dj-name{grid-area:name;min-height:15px;font:500 12.5px/1.2 var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dj-name[data-kind=idle]{color:var(--legend)}
+.dj-name[data-kind=note]{color:var(--cue)}
+.dj-name[data-kind=error]{color:var(--stop);white-space:normal}
+.dj-cells{grid-area:cells;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dj-cell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dj-cell .lbl{font-size:9px;letter-spacing:.12em}
+.dj-cell .val{font-size:12px;text-align:left;white-space:nowrap}
+
+.dj-waves{display:flex;flex-direction:column;gap:2px;padding:3px}
+.dj-waves canvas{display:block;width:100%}
+.dj-ov{height:30px;cursor:pointer;touch-action:none}
+.dj-zoom{height:44px}
+
+.dj-lower{flex:1;display:grid;grid-template:"jog keys pitch" 1fr / auto minmax(0,1fr) auto;gap:10px;min-height:0}
+.dj-jogw{grid-area:jog;display:grid;place-items:center}
+.dj-jog{width:min(156px,35cqw);aspect-ratio:1;padding:5px;border-radius:50%;background:#0c0d0f;box-shadow:0 0 0 1px #000,0 0 0 3px var(--plate),0 0 0 4px #000,0 6px 14px rgba(0,0,0,.6);touch-action:none;cursor:grab}
+.dj-jog.held{cursor:grabbing}
+.dj-jog canvas{display:block;width:100%;height:100%;border-radius:50%}
+.dj-keys{grid-area:keys;display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-width:0}
+.dj-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.dj-group{display:flex;flex-direction:column;gap:3px}
+.dj-group>.lbl{font-size:9px}
+.dj-source{grid-auto-flow:initial;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
+.dj-demo{height:32px;padding:0 6px;font:600 11px/1 var(--lbl);letter-spacing:.1em;text-transform:uppercase;color:var(--legend);text-align:center}
+.dj-demo option{color:var(--ink);background:var(--chassis);text-transform:none}
+.dj-pitch{grid-area:pitch;display:flex;flex-direction:column;align-items:center;gap:4px;width:40px}
+.dj-pitch .lbl{font-size:9px}
+.dj-pitchfader{flex:1;min-height:96px}
+
+.dj-dropmsg{display:none;position:absolute;inset:0;z-index:3;place-items:center;background:rgba(6,7,8,.84);font:600 15px/1 var(--lbl);letter-spacing:.14em;text-transform:uppercase;color:var(--data);pointer-events:none}
+.dj-deck.drop{outline:2px dashed var(--data);outline-offset:-5px}
+.dj-deck.drop .dj-dropmsg{display:grid}
+
+/* a deck too narrow for jog, keys and pitch side by side stacks the keys underneath */
+@container (max-width:359px){
+  .dj-lower{grid-template:"jog pitch" auto "keys keys" auto / minmax(0,1fr) auto}
+  .dj-jog{width:min(190px,52cqw)}
+  .dj-pitchfader{min-height:150px}
+  .dj-cells{gap:4px}
+}
+
+/* ---------- fader with absolute drag (pitch, crossfader) ---------- */
+.dj-range{--t:.5;position:relative;touch-action:none}
+.dj-range::before{content:"";position:absolute;background:#000;box-shadow:inset 0 0 0 1px #24262a}
+.dj-cap{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#484b52 0,#2c2e33 46%,#1c1d21 54%,#303237 100%);box-shadow:0 0 0 1px #000,0 4px 7px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)}
+.dj-cap::after{content:"";position:absolute;background:var(--ink)}
+.dj-range-y{--cap:30px;width:34px;cursor:ns-resize}
+.dj-range-y::before{left:50%;top:0;bottom:0;width:4px;margin-left:-2px}
+/* scale either side of the slot, with a longer mark at the centre detent */
+.dj-range-y::after{content:"";position:absolute;inset:calc(var(--cap)/2) 0;
+  background:linear-gradient(var(--legend),var(--legend)) 50% 50%/100% 1px no-repeat,repeating-linear-gradient(0deg,var(--edge) 0 1px,transparent 1px 12.5%);
+  -webkit-mask:linear-gradient(90deg,#000 0 7px,transparent 7px 27px,#000 27px);mask:linear-gradient(90deg,#000 0 7px,transparent 7px 27px,#000 27px)}
+.dj-range-y .dj-cap{left:3px;width:28px;height:var(--cap);top:calc((1 - var(--t))*(100% - var(--cap)))}
+.dj-range-y .dj-cap::after{left:3px;right:3px;top:50%;height:2px;margin-top:-1px}
+.dj-range-x{--cap:36px;height:38px;cursor:ew-resize;border-radius:2px;background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.85),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.05)}
+.dj-range-x::before{left:calc(var(--cap)/2);right:calc(var(--cap)/2);top:50%;height:4px;margin-top:-2px}
+.dj-range-x::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:1px;background:var(--legend)}
+.dj-range-x .dj-cap{top:4px;bottom:4px;width:var(--cap);left:calc(var(--t)*(100% - var(--cap)))}
+.dj-range-x .dj-cap::after{top:4px;bottom:4px;left:50%;width:2px;margin-left:-1px}
+
+/* ---------- mixer ---------- */
+.dj-mixer{display:grid;grid-template:"a c b" 1fr "xf xf xf" auto "re re re" auto / auto auto auto;gap:8px 14px;align-items:center;justify-content:center}
+.dj-ch,.dj-centre{display:flex;align-items:stretch;gap:6px;min-width:0}
+.dj-ch[data-ch=a]{grid-area:a}
+.dj-ch[data-ch=b]{grid-area:b}
+.dj-centre{grid-area:c;padding:0 12px;box-shadow:-1px 0 0 #000,1px 0 0 #000}
+.dj-encs{display:grid;grid-template-columns:repeat(2,52px);align-content:space-between;align-items:center;gap:4px 2px}
+.dj-encs .encw{gap:4px}
+.dj .key.dj-cellkey{min-height:38px;padding-top:15px}
+.dj .strip{flex:0 0 auto;gap:6px;width:40px}
+.dj .fader{margin:16px 0}
+.dj-meters{display:flex;gap:5px;padding:16px 2px}
+/* unlit segments sit in a recess so the meter reads as a meter when silent */
+.dj .meter{background:var(--well);box-shadow:0 0 0 2px var(--well),0 0 0 3px #000}
+.dj-lamp{padding:6px 4px;border-radius:2px;background:var(--well);box-shadow:inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.05);font:600 10px/1 var(--lbl);letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--dim)}
+.dj-clip{grid-column:1/-1}
+.dj-clip.on{background:var(--stop);color:#fff}
+.dj-beat{align-self:stretch;display:grid;place-items:center;min-width:40px}
+.dj-beat.on{background:var(--go);color:#0b0d06}
+
+.dj-xf{grid-area:xf;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.dj-xf>.lbl{font-size:15px;color:var(--ink)}
+
+.dj-react{grid-area:re;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.dj-react .key{min-width:56px}
+.dj-react .hrow{grid-template-columns:auto minmax(40px,1fr) 28px;gap:8px}
+.dj-hears{display:flex;align-items:center;gap:10px}
+.dj-hears.off{opacity:.35}
+.dj-band{display:flex;flex-direction:column;gap:4px;align-items:center}
+.dj-band .lbl{font-size:9px}
+.dj-band .meter{flex-direction:row;width:40px;height:8px;gap:1px}
+.dj-band .meter i{min-height:0}
+
+/* ---------- deck rail (every layout except the full desk) ---------- */
+.dj-rail{grid-area:rail;display:none;gap:6px;padding:8px 6px;background:var(--chassis)}
+.dj-railgroup{display:flex;gap:4px}
+.dj-rail .key{min-width:52px;min-height:40px;padding-top:15px}
+.dj-rail .key.dj-tab{color:var(--ink)}
+.dj:not([data-layout=wide]) .dj-rail{display:flex}
+.dj:not([data-layout=wide]) .dj-keyshelp{display:none}
+.dj:not([data-layout=wide])[data-deck=a] .dj-deck[data-deck=b],
+.dj:not([data-layout=wide])[data-deck=b] .dj-deck[data-deck=a]{display:none}
+.dj-rail>.dj-tab{display:none}
+
+/* one deck beside the mixer, rail down the left edge */
+.dj[data-layout=mid]{grid-template:"rail main" 1fr "foot foot" auto / auto minmax(0,1fr)}
+.dj[data-layout=mid] .dj-main{grid-template-columns:minmax(0,1fr) auto}
+.dj[data-layout=mid] .dj-mixer{order:2}
+/* with a mouse the mixer tightens so the deck beside it keeps its jog, keys and pitch in one row */
+@media (pointer:fine){
+  .dj[data-layout=mid] .dj-mixer{column-gap:8px}
+  .dj[data-layout=mid] .dj-encs{grid-template-columns:repeat(2,46px)}
+  .dj[data-layout=mid] .dj-centre{padding:0 6px}
+}
+.dj[data-layout=mid] .dj-rail{flex-direction:column;justify-content:space-between}
+.dj[data-layout=mid] .dj-railgroup{flex-direction:column}
+
+/* phone portrait: rail on top, the chosen deck, then the mixer */
+.dj[data-layout=narrow],.dj[data-layout=land]{grid-template:"rail" auto "main" 1fr "foot" auto / minmax(0,1fr)}
+.dj[data-layout=narrow] .dj-main,.dj[data-layout=land] .dj-main{display:flex;flex-direction:column}
+.dj[data-layout=narrow] .dj-mixer{order:2;grid-template:"a b" auto "c c" auto "xf xf" auto "re re" auto / minmax(0,1fr) minmax(0,1fr);gap:14px 8px}
+.dj[data-layout=narrow] .dj-ch,.dj[data-layout=narrow] .dj-centre{justify-content:center}
+.dj[data-layout=narrow] .dj-centre{padding:12px 0 0;box-shadow:0 -1px 0 #000}
+.dj[data-layout=narrow] .dj-centre .dj-encs{grid-template-columns:repeat(3,minmax(52px,1fr));flex:1;gap:10px 6px;align-content:space-evenly}
+.dj[data-layout=narrow] .dj-clip{grid-column:auto;align-self:stretch;display:grid;place-items:center}
+.dj[data-layout=narrow] .dj-rail,.dj[data-layout=land] .dj-rail{justify-content:space-between}
+.dj[data-layout=narrow] .dj-railgroup,.dj[data-layout=land] .dj-railgroup{flex:1}
+.dj[data-layout=narrow] .dj-railgroup .key,.dj[data-layout=land] .dj-railgroup .key{flex:1;min-width:0}
+.dj[data-layout=narrow] .dj-react{grid-template-columns:auto minmax(0,1fr);row-gap:10px}
+.dj[data-layout=narrow] .dj-hears{grid-column:1/-1;justify-content:space-between}
+.dj[data-layout=narrow] .dj-band{flex:1}
+.dj[data-layout=narrow] .dj-band .meter{width:100%}
+
+/* phone landscape: deck and mixer are separate views; the mixer spreads across the width */
+.dj[data-layout=land] .dj-rail>.dj-tab{display:block;flex:0 0 84px}
+.dj[data-layout=land][data-view=mixer] .dj-deck,.dj[data-layout=land][data-view=deck] .dj-mixer{display:none}
+.dj[data-layout=land] .dj-mixer{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);justify-content:stretch}
+.dj[data-layout=land] .dj-ch{justify-content:space-evenly}
+.dj[data-layout=land] .dj-ch .dj-encs{grid-template-columns:repeat(3,minmax(56px,1fr));flex:0 1 240px}
+.dj[data-layout=land] .dj-ch[data-ch=b]{flex-direction:row-reverse}
+.dj[data-layout=land] .dj-xf,.dj[data-layout=land] .dj-react{margin:0 8px}
+
+/* touch: every target at least 44px */
+@media (pointer:coarse){
+  .dj .key,.dj .key.dj-cellkey,.dj-rail .key{min-height:44px;padding-top:18px}
+  .dj .key::before{top:7px}
+  .dj .key.dj-big{min-height:52px;padding-top:21px}
+  .dj-demo{height:44px}
+  .dj-ov{height:44px}
+  .dj-range-y{width:44px}
+  .dj-range-y .dj-cap{left:6px;width:32px}
+  .dj-range-y::after{-webkit-mask:linear-gradient(90deg,#000 0 9px,transparent 9px 35px,#000 35px);mask:linear-gradient(90deg,#000 0 9px,transparent 9px 35px,#000 35px)}
+  .dj-pitch{width:44px}
+  .dj-range-x{--cap:48px;height:48px}
+  .dj-encs{grid-template-columns:repeat(2,58px)}
+  .dj .strip{width:44px}
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIBE harness: reactive engine and director</title>
+<style>
+  body{padding:16px;display:grid;gap:12px;grid-template-columns:minmax(280px,360px) 1fr;align-items:start;align-content:start}
+  h1{grid-column:1/-1;margin:0;font:600 16px/1 var(--lbl);letter-spacing:.14em;text-transform:uppercase}
+  section{background:var(--chassis);padding:12px 14px;display:grid;gap:8px}
+  section>h2{margin:0;font:600 11px/1 var(--lbl);letter-spacing:.14em;text-transform:uppercase;color:var(--legend)}
+  .row{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;font:400 11px/1 var(--mono)}
+  .row input[type=range]{width:100%}
+  .row output,.num{color:var(--data);text-align:right}
+  .keys{display:flex;flex-wrap:wrap;gap:6px}
+  button{background:var(--plate);border:1px solid var(--edge);border-radius:2px;padding:6px 10px;cursor:pointer;font:600 11px/1 var(--lbl);letter-spacing:.1em;text-transform:uppercase}
+  button[aria-pressed=true]{border-color:var(--go);color:var(--go)}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 14px;font:400 11px/1.4 var(--mono)}
+  .bar{height:10px;background:var(--well);position:relative}
+  .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--data)}
+  .bar b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--legend)}
+  #status{font:400 12px/1.5 var(--mono);color:var(--go);white-space:pre-wrap}
+  #log{margin:0;padding:8px;height:260px;overflow:auto;background:var(--well);font:400 11px/1.5 var(--mono);list-style:none}
+  select{background:var(--plate);border:1px solid var(--edge)}
+</style>
+</head>
+<body>
+<h1>Reactive engine and director</h1>
+<div style="display:grid;gap:12px">
+  <section><h2>Fake audio</h2><div class="keys" id="presets"></div><div id="source"></div></section>
+  <section><h2>Reactive settings</h2><div id="settings"></div><div class="checks" id="switches"></div></section>
+  <section><h2>Mapping</h2><div id="map"></div></section>
+</div>
+<div style="display:grid;gap:12px">
+  <section><h2>ctx.mod</h2><div id="bars"></div></section>
+  <section><h2>Director</h2><div class="checks" id="director"></div><div id="status"></div><ul id="log"></ul></section>
+</div>
+<script type="module" src="./react.ts"></script>
+</body>
+</html>

@@ -7,11 +7,15 @@ type Listener = (state: ShowState, path: string) => void;
 export class Store {
   state: ShowState = defaultState();
   private listeners = new Set<Listener>();
+  private paths = new Map<string, string[]>();
 
   /** Read a value by dotted path, e.g. get('groups.spots.intensity') or get('pinspots.0.color'). */
   get<T = unknown>(path: string): T {
+    // Lit keys and readouts call this every frame, so the split path is cached.
+    let keys = this.paths.get(path);
+    if (!keys) this.paths.set(path, (keys = path.split('.')));
     let node: any = this.state;
-    for (const key of path.split('.')) node = node?.[key];
+    for (const key of keys) node = node?.[key];
     return node as T;
   }
 

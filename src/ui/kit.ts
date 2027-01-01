@@ -29,6 +29,17 @@ export function onFrame(fn: () => void, owner?: Node): void {
 }
 export function tickKit(): void { for (const job of frameJobs) job(); }
 
+/** Repaint `el` when `path` changes. The subscription ends once the element has been on the page and then left it. */
+function watch(store: Store, el: Node, path: string, show: () => void): void {
+  let seen = false;
+  const off = store.subscribe((_, changed) => {
+    if (!el.isConnected) { if (seen) off(); return; }
+    seen = true;
+    if (changed === '*' || changed === path) show();
+  });
+  show();
+}
+
 export interface RangeOpts {
   label: string; color?: string; min?: number; max?: number; step?: number; title?: string;
   /** Turn the stored value into the text shown in the readout. Default: 000..100. */
@@ -75,9 +86,7 @@ function bindRange(el: HTMLElement, store: Store, path: string, o: RangeOpts, pa
     else if (e.key === 'Home') { e.preventDefault(); write(min); }
     else if (e.key === 'End') { e.preventDefault(); write(max); }
   });
-  const off = store.subscribe((_, changed) => { if (!el.isConnected) { if (seen) off(); return; } seen = true; if (changed === '*' || changed === path) show(); });
-  let seen = false;
-  show();
+  watch(store, el, path, show);
 }
 
 /** Vertical motorised-style fader with a readout above and a legend below. */
@@ -135,6 +144,7 @@ export function key(o: KeyOpts): HTMLButtonElement {
   }
   if (o.active) {
     const lit = o.active;
+    btn.setAttribute('aria-pressed', 'false');
     onFrame(() => { const on = lit(); if (btn.classList.contains('lit') !== on) { btn.classList.toggle('lit', on); btn.setAttribute('aria-pressed', String(on)); } }, btn);
   }
   return btn;
@@ -159,8 +169,7 @@ export function select<T extends string | number>(store: Store, path: string, op
   const numeric = typeof options[0]?.value === 'number';
   box.addEventListener('change', () => store.set(path, numeric ? Number(box.value) : box.value));
   const show = () => { box.value = String(store.get(path)); };
-  store.subscribe((_, changed) => { if (box.isConnected && (changed === '*' || changed === path)) show(); });
-  show();
+  watch(store, box, path, show);
   return h('label', { class: 'field' }, h('span', { class: 'lbl', text: label }), box);
 }
 
@@ -176,8 +185,7 @@ export function colorPick(store: Store, path: string, label: string, swatches: s
   const free = h('input', { type: 'color', 'aria-label': `${label}, custom colour`, oninput: () => store.set(path, free.value) });
   row.append(free);
   const show = () => { const v = String(store.get(path) ?? '').toLowerCase(); buttons.forEach((b, i) => b.classList.toggle('sel', swatches[i].toLowerCase() === v)); if (/^#[0-9a-f]{6}$/.test(v)) free.value = v; };
-  store.subscribe((_, changed) => { if (row.isConnected && (changed === '*' || changed === path)) show(); });
-  show();
+  watch(store, row, path, show);
   return h('div', { class: 'field' }, h('span', { class: 'lbl', text: label }), row);
 }
 
