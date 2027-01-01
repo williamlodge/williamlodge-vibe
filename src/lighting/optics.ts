@@ -284,7 +284,7 @@ void main() {
   }
   float facing = max(dot(vN, -rel) / length(rel), 0.0);
   float lux = facing * exp(-0.03 * t) / (radius * (radius + 0.35));
-  gl_FragColor = vec4(vColor.rgb * (vColor.a * light * min(0.5 * lux, 2.0)), 1.0);
+  gl_FragColor = vec4(vColor.rgb * (vColor.a * light * min(0.5 * lux, 1.3)), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
